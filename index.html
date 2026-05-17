@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Database</title>
+    <style>
+        :root {
+            --bg: #f7f8fb;
+            --panel: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --line: #d9dee8;
+            --accent: #157f73;
+            --accent-dark: #0f645b;
+            --accent-soft: #e5f4f2;
+            --shadow: 0 18px 45px rgba(31, 41, 55, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Arial, sans-serif;
+        }
+
+        .app {
+            width: min(1180px, calc(100% - 32px));
+            margin: 32px auto;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 24px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            margin: 0 0 6px;
+            font-size: 30px;
+            line-height: 1.1;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+        }
+
+        button {
+            border: 1px solid var(--line);
+            background: var(--panel);
+            color: var(--text);
+            border-radius: 6px;
+            padding: 9px 12px;
+            cursor: pointer;
+            min-height: 38px;
+        }
+
+        button:hover {
+            border-color: var(--accent);
+            color: var(--accent-dark);
+        }
+
+        .primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .primary:hover {
+            background: var(--accent-dark);
+            color: #fff;
+        }
+
+        .toolbar {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: minmax(220px, 1.8fr) repeat(3, minmax(140px, 1fr));
+            gap: 12px;
+            align-items: end;
+        }
+
+        label {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        input,
+        select {
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            color: var(--text);
+            background: #fff;
+            padding: 10px 11px;
+            min-height: 40px;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--accent);
+            outline: 3px solid rgba(21, 127, 115, 0.14);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: 16px 0;
+        }
+
+        .stat {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 14px;
+        }
+
+        .stat span {
+            color: var(--muted);
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 7px;
+            text-transform: uppercase;
+        }
+
+        .stat strong {
+            font-size: 22px;
+        }
+
+        .table-panel {
+            overflow: hidden;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 860px;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            border-bottom: 1px solid var(--line);
+            padding: 12px 14px;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            background: #23323f;
+            color: #fff;
+            cursor: pointer;
+            font-size: 13px;
+            user-select: none;
+            white-space: nowrap;
+        }
+
+        th:hover,
+        th.active {
+            background: #1a5960;
+        }
+
+        tbody tr:hover {
+            background: var(--accent-soft);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .money,
+        .number {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 68px;
+            border-radius: 999px;
+            background: #eef2f7;
+            color: #344054;
+            padding: 4px 8px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            border-top: 1px solid var(--line);
+            flex-wrap: wrap;
+        }
+
+        .page-buttons {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .empty {
+            padding: 36px 16px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        @media (max-width: 860px) {
+            .topbar {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .actions {
+                justify-content: flex-start;
+            }
+
+            .filters,
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .app {
+                width: min(100% - 20px, 1180px);
+                margin: 16px auto;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .filters,
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .pagination {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .page-buttons {
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="app">
+        <header class="topbar">
+            <div>
+                <h1>Employee Database</h1>
+                <p class="subtitle">Search, filter, sort, page, and export employee records.</p>
+            </div>
+            <div class="actions">
+                <button type="button" id="resetBtn">Reset</button>
+                <button type="button" class="primary" id="exportBtn">Export CSV</button>
+            </div>
+        </header>
+
+        <section class="toolbar" aria-label="Employee filters">
+            <div class="filters">
+                <div>
+                    <label for="searchInput">Search</label>
+                    <input id="searchInput" type="search" placeholder="Name, position, office, date, salary">
+                </div>
+                <div>
+                    <label for="officeFilter">Office</label>
+                    <select id="officeFilter">
+                        <option value="">All offices</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="positionFilter">Position</label>
+                    <select id="positionFilter">
+                        <option value="">All positions</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="pageSize">Rows</label>
+                    <select id="pageSize">
+                        <option>10</option>
+                        <option selected>25</option>
+                        <option>50</option>
+                        <option>100</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <section class="stats" aria-label="Employee summary">
+            <div class="stat"><span>Showing</span><strong id="showingCount">0</strong></div>
+            <div class="stat"><span>Total payroll</span><strong id="totalPayroll">$0</strong></div>
+            <div class="stat"><span>Average salary</span><strong id="averageSalary">$0</strong></div>
+            <div class="stat"><span>Average age</span><strong id="averageAge">0</strong></div>
+        </section>
+
+        <section class="table-panel">
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th data-key="name">Name</th>
+                            <th data-key="position">Position</th>
+                            <th data-key="office">Office</th>
+                            <th data-key="age" class="number">Age</th>
+                            <th data-key="startDate">Start date</th>
+                            <th data-key="salary" class="money">Salary</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+            <div id="emptyState" class="empty" hidden>No employees match these filters.</div>
+            <footer class="pagination">
+                <span id="rangeText">0 records</span>
+                <div class="page-buttons">
+                    <button type="button" id="prevBtn">Previous</button>
+                    <span id="pageText">Page 1 of 1</span>
+                    <button type="button" id="nextBtn">Next</button>
+                </div>
+            </footer>
+        </section>
+    </main>
+
+    <script>
+        const employees = [
+            { name: "Tiger Nixon", position: "System Architect", office: "Edinburgh", age: 61, startDate: "2011-04-25", salary: 320800 },
+            { name: "Garrett Winters", position: "Accountant", office: "Tokyo", age: 63, startDate: "2011-07-25", salary: 170750 },
+            { name: "Ashton Cox", position: "Junior Technical Author", office: "San Francisco", age: 66, startDate: "2009-01-12", salary: 86000 },
+            { name: "Cedric Kelly", position: "Senior JavaScript Developer", office: "Edinburgh", age: 22, startDate: "2012-03-29", salary: 433060 },
+            { name: "Airi Satou", position: "Accountant", office: "Tokyo", age: 33, startDate: "2008-11-28", salary: 162700 },
+            { name: "Brielle Williamson", position: "Integration Specialist", office: "New York", age: 61, startDate: "2012-12-02", salary: 372000 },
+            { name: "Herrod Chandler", position: "Sales Assistant", office: "San Francisco", age: 59, startDate: "2012-08-06", salary: 137500 },
+            { name: "Rhona Davidson", position: "Integration Specialist", office: "Tokyo", age: 55, startDate: "2010-10-14", salary: 327900 },
+            { name: "Colleen Hurst", position: "JavaScript Developer", office: "San Francisco", age: 39, startDate: "2009-09-15", salary: 205500 },
+            { name: "Sonya Frost", position: "Software Engineer", office: "Edinburgh", age: 23, startDate: "2008-12-13", salary: 103600 },
+            { name: "Jena Gaines", position: "Office Manager", office: "London", age: 30, startDate: "2008-12-19", salary: 90560 },
+            { name: "Quinn Flynn", position: "Support Lead", office: "Edinburgh", age: 22, startDate: "2013-03-03", salary: 342000 },
+            { name: "Charde Marshall", position: "Regional Director", office: "San Francisco", age: 36, startDate: "2008-10-16", salary: 470600 },
+            { name: "Haley Kennedy", position: "Senior Marketing Designer", office: "London", age: 43, startDate: "2012-12-18", salary: 313500 },
+            { name: "Tatyana Fitzpatrick", position: "Regional Director", office: "London", age: 19, startDate: "2010-03-17", salary: 385750 },
+            { name: "Michael Silva", position: "Marketing Designer", office: "London", age: 66, startDate: "2012-11-27", salary: 198500 },
+            { name: "Paul Byrd", position: "Chief Financial Officer (CFO)", office: "New York", age: 64, startDate: "2010-06-09", salary: 725000 },
+            { name: "Gloria Little", position: "Systems Administrator", office: "New York", age: 59, startDate: "2009-04-10", salary: 237500 },
+            { name: "Bradley Greer", position: "Software Engineer", office: "London", age: 41, startDate: "2012-10-13", salary: 132000 },
+            { name: "Dai Rios", position: "Personnel Lead", office: "Edinburgh", age: 35, startDate: "2012-09-26", salary: 217500 },
+            { name: "Jenette Caldwell", position: "Development Lead", office: "New York", age: 30, startDate: "2011-09-03", salary: 345000 },
+            { name: "Yuri Berry", position: "Chief Marketing Officer (CMO)", office: "New York", age: 40, startDate: "2009-06-25", salary: 675000 },
+            { name: "Caesar Vance", position: "Pre-Sales Support", office: "New York", age: 21, startDate: "2011-12-12", salary: 106450 },
+            { name: "Doris Wilder", position: "Sales Assistant", office: "Sydney", age: 23, startDate: "2010-09-20", salary: 85600 },
+            { name: "Angelica Ramos", position: "Chief Executive Officer (CEO)", office: "London", age: 47, startDate: "2009-10-09", salary: 1200000 },
+            { name: "Gavin Joyce", position: "Developer", office: "Edinburgh", age: 42, startDate: "2010-12-22", salary: 92575 },
+            { name: "Jennifer Chang", position: "Regional Director", office: "Singapore", age: 28, startDate: "2010-11-14", salary: 357650 },
+            { name: "Brenden Wagner", position: "Software Engineer", office: "San Francisco", age: 28, startDate: "2011-06-07", salary: 206850 },
+            { name: "Fiona Green", position: "Chief Operating Officer (COO)", office: "San Francisco", age: 48, startDate: "2010-03-11", salary: 850000 },
+            { name: "Shou Itou", position: "Regional Marketing", office: "Tokyo", age: 20, startDate: "2011-08-14", salary: 163000 },
+            { name: "Michelle House", position: "Integration Specialist", office: "Sydney", age: 37, startDate: "2011-06-02", salary: 95400 },
+            { name: "Suki Burks", position: "Developer", office: "London", age: 53, startDate: "2009-10-22", salary: 114500 },
+            { name: "Prescott Bartlett", position: "Technical Author", office: "London", age: 27, startDate: "2011-05-07", salary: 145000 },
+            { name: "Gavin Cortez", position: "Team Leader", office: "San Francisco", age: 22, startDate: "2008-10-26", salary: 235500 },
+            { name: "Martena Mccray", position: "Post-Sales support", office: "Edinburgh", age: 46, startDate: "2011-03-09", salary: 324050 },
+            { name: "Unity Butler", position: "Marketing Designer", office: "San Francisco", age: 47, startDate: "2009-12-09", salary: 85675 },
+            { name: "Howard Hatfield", position: "Office Manager", office: "San Francisco", age: 51, startDate: "2008-12-16", salary: 164500 },
+            { name: "Hope Fuentes", position: "Secretary", office: "San Francisco", age: 41, startDate: "2010-02-12", salary: 109850 },
+            { name: "Vivian Harrell", position: "Financial Controller", office: "San Francisco", age: 62, startDate: "2009-02-14", salary: 452500 },
+            { name: "Timothy Mooney", position: "Office Manager", office: "London", age: 37, startDate: "2008-12-11", salary: 136200 },
+            { name: "Jackson Bradshaw", position: "Director", office: "New York", age: 65, startDate: "2008-09-26", salary: 645750 },
+            { name: "Olivia Liang", position: "Support Engineer", office: "Singapore", age: 64, startDate: "2011-02-03", salary: 234500 },
+            { name: "Bruno Nash", position: "Software Engineer", office: "London", age: 38, startDate: "2011-05-03", salary: 163500 },
+            { name: "Sakura Yamamoto", position: "Support Engineer", office: "Tokyo", age: 37, startDate: "2009-08-19", salary: 139575 },
+            { name: "Thor Walton", position: "Developer", office: "New York", age: 61, startDate: "2013-08-11", salary: 98540 },
+            { name: "Finn Camacho", position: "Support Engineer", office: "San Francisco", age: 47, startDate: "2009-07-07", salary: 87500 },
+            { name: "Serge Baldwin", position: "Data Coordinator", office: "Singapore", age: 64, startDate: "2012-04-09", salary: 138575 },
+            { name: "Zenaida Frank", position: "Software Engineer", office: "New York", age: 63, startDate: "2010-01-04", salary: 125250 },
+            { name: "Zorita Serrano", position: "Software Engineer", office: "San Francisco", age: 56, startDate: "2012-06-01", salary: 115000 },
+            { name: "Jennifer Acosta", position: "Junior JavaScript Developer", office: "Edinburgh", age: 43, startDate: "2013-02-01", salary: 75650 },
+            { name: "Cara Stevens", position: "Sales Assistant", office: "New York", age: 46, startDate: "2011-12-06", salary: 145600 },
+            { name: "Hermione Butler", position: "Regional Director", office: "London", age: 47, startDate: "2011-03-21", salary: 356250 },
+            { name: "Lael Greer", position: "Systems Administrator", office: "London", age: 21, startDate: "2009-02-27", salary: 103500 },
+            { name: "Jonas Alexander", position: "Developer", office: "San Francisco", age: 30, startDate: "2010-07-14", salary: 86500 },
+            { name: "Shad Decker", position: "Regional Director", office: "Edinburgh", age: 51, startDate: "2008-11-13", salary: 183000 },
+            { name: "Michael Bruce", position: "JavaScript Developer", office: "Singapore", age: 29, startDate: "2011-06-27", salary: 183000 },
+            { name: "Donna Snider", position: "Customer Support", office: "New York", age: 27, startDate: "2011-01-25", salary: 112000 }
+        ];
+
+        const state = {
+            search: "",
+            office: "",
+            position: "",
+            sortKey: "name",
+            sortDirection: "asc",
+            page: 1,
+            pageSize: 25
+        };
+
+        const currency = new Intl.NumberFormat("en-US", {
+            style: "currency",
+            currency: "USD",
+            maximumFractionDigits: 0
+        });
+
+        const tableBody = document.getElementById("tableBody");
+        const emptyState = document.getElementById("emptyState");
+        const searchInput = document.getElementById("searchInput");
+        const officeFilter = document.getElementById("officeFilter");
+        const positionFilter = document.getElementById("positionFilter");
+        const pageSize = document.getElementById("pageSize");
+        const rangeText = document.getElementById("rangeText");
+        const pageText = document.getElementById("pageText");
+        const prevBtn = document.getElementById("prevBtn");
+        const nextBtn = document.getElementById("nextBtn");
+        const resetBtn = document.getElementById("resetBtn");
+        const exportBtn = document.getElementById("exportBtn");
+        const headers = document.querySelectorAll("th[data-key]");
+
+        function populateFilters() {
+            addOptions(officeFilter, uniqueValues("office"));
+            addOptions(positionFilter, uniqueValues("position"));
+        }
+
+        function uniqueValues(key) {
+            return [...new Set(employees.map(employee => employee[key]))].sort((a, b) => a.localeCompare(b));
+        }
+
+        function addOptions(select, values) {
+            values.forEach(value => {
+                const option = document.createElement("option");
+                option.value = value;
+                option.textContent = value;
+                select.appendChild(option);
+            });
+        }
+
+        function getFilteredRows() {
+            const term = state.search.toLowerCase();
+
+            return employees
+                .filter(employee => !state.office || employee.office === state.office)
+                .filter(employee => !state.position || employee.position === state.position)
+                .filter(employee => {
+                    if (!term) return true;
+
+                    return Object.values(employee)
+                        .join(" ")
+                        .toLowerCase()
+                        .includes(term);
+                })
+                .sort(sortEmployees);
+        }
+
+        function sortEmployees(a, b) {
+            const key = state.sortKey;
+            const modifier = state.sortDirection === "asc" ? 1 : -1;
+            const left = a[key];
+            const right = b[key];
+
+            if (typeof left === "number" && typeof right === "number") {
+                return (left - right) * modifier;
+            }
+
+            return String(left).localeCompare(String(right)) * modifier;
+        }
+
+        function render() {
+            const filteredRows = getFilteredRows();
+            const totalPages = Math.max(1, Math.ceil(filteredRows.length / state.pageSize));
+
+            if (state.page > totalPages) {
+                state.page = totalPages;
+            }
+
+            const startIndex = (state.page - 1) * state.pageSize;
+            const visibleRows = filteredRows.slice(startIndex, startIndex + state.pageSize);
+
+            tableBody.innerHTML = visibleRows.map(employee => `
+                <tr>
+                    <td><strong>${employee.name}</strong></td>
+                    <td>${employee.position}</td>
+                    <td><span class="badge">${employee.office}</span></td>
+                    <td class="number">${employee.age}</td>
+                    <td>${formatDate(employee.startDate)}</td>
+                    <td class="money">${currency.format(employee.salary)}</td>
+                </tr>
+            `).join("");
+
+            emptyState.hidden = filteredRows.length > 0;
+            updateStats(filteredRows);
+            updatePagination(filteredRows.length, totalPages, startIndex, visibleRows.length);
+            updateHeaders();
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(`${dateString}T00:00:00`);
+            return date.toLocaleDateString("en-US", {
+                year: "numeric",
+                month: "short",
+                day: "numeric"
+            });
+        }
+
+        function updateStats(rows) {
+            const totalSalary = rows.reduce((sum, employee) => sum + employee.salary, 0);
+            const averageSalary = rows.length ? totalSalary / rows.length : 0;
+            const averageAge = rows.length ? rows.reduce((sum, employee) => sum + employee.age, 0) / rows.length : 0;
+
+            document.getElementById("showingCount").textContent = rows.length.toLocaleString();
+            document.getElementById("totalPayroll").textContent = currency.format(totalSalary);
+            document.getElementById("averageSalary").textContent = currency.format(averageSalary);
+            document.getElementById("averageAge").textContent = averageAge.toFixed(1);
+        }
+
+        function updatePagination(totalRows, totalPages, startIndex, visibleCount) {
+            const endIndex = startIndex + visibleCount;
+            rangeText.textContent = totalRows
+                ? `Showing ${startIndex + 1}-${endIndex} of ${totalRows} records`
+                : "0 records";
+            pageText.textContent = `Page ${state.page} of ${totalPages}`;
+            prevBtn.disabled = state.page === 1;
+            nextBtn.disabled = state.page === totalPages;
+        }
+
+        function updateHeaders() {
+            headers.forEach(header => {
+                const active = header.dataset.key === state.sortKey;
+                const direction = state.sortDirection === "asc" ? "asc" : "desc";
+                const label = header.dataset.label;
+
+                header.classList.toggle("active", active);
+                header.textContent = `${label} ${active ? direction : "sort"}`;
+            });
+        }
+
+        function resetFilters() {
+            state.search = "";
+            state.office = "";
+            state.position = "";
+            state.sortKey = "name";
+            state.sortDirection = "asc";
+            state.page = 1;
+            state.pageSize = 25;
+
+            searchInput.value = "";
+            officeFilter.value = "";
+            positionFilter.value = "";
+            pageSize.value = "25";
+            render();
+        }
+
+        function exportCsv() {
+            const rows = getFilteredRows();
+            const header = ["Name", "Position", "Office", "Age", "Start date", "Salary"];
+            const body = rows.map(employee => [
+                employee.name,
+                employee.position,
+                employee.office,
+                employee.age,
+                employee.startDate,
+                employee.salary
+            ]);
+            const csv = [header, ...body]
+                .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+                .join("\n");
+            const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.download = "employee-database.csv";
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        headers.forEach(header => {
+            header.dataset.label = header.textContent;
+            header.addEventListener("click", () => {
+                const key = header.dataset.key;
+
+                if (state.sortKey === key) {
+                    state.sortDirection = state.sortDirection === "asc" ? "desc" : "asc";
+                } else {
+                    state.sortKey = key;
+                    state.sortDirection = "asc";
+                }
+
+                state.page = 1;
+                render();
+            });
+        });
+
+        searchInput.addEventListener("input", event => {
+            state.search = event.target.value.trim();
+            state.page = 1;
+            render();
+        });
+
+        officeFilter.addEventListener("change", event => {
+            state.office = event.target.value;
+            state.page = 1;
+            render();
+        });
+
+        positionFilter.addEventListener("change", event => {
+            state.position = event.target.value;
+            state.page = 1;
+            render();
+        });
+
+        pageSize.addEventListener("change", event => {
+            state.pageSize = Number(event.target.value);
+            state.page = 1;
+            render();
+        });
+
+        prevBtn.addEventListener("click", () => {
+            state.page -= 1;
+            render();
+        });
+
+        nextBtn.addEventListener("click", () => {
+            state.page += 1;
+            render();
+        });
+
+        resetBtn.addEventListener("click", resetFilters);
+        exportBtn.addEventListener("click", exportCsv);
+
+        populateFilters();
+        render();
+    </script>
+</body>
+</html>
